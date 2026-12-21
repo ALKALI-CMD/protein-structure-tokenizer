@@ -47,3 +47,9 @@ the first checkpoint immediately. At every 1000 updates it also archives
 a checkpoint and evaluates a fixed validation subset. Every 5000 updates
 it outputs aligned CA structures and scores for the 31 CASP14 targets.
 The CASP14 metrics use common residue order, Kabsch RMSD and optional TMscore.
+
+To check early training, pipe stdout and stderr to a log and run
+`python -m training.progress /path/to/train.log --steps 200 --timeout 21600`.
+This reports the first and last 20-update loss averages, gradient norm peak,
+code usage, restore status and median time per update excluding compilation.
+It does not interrupt the training process.
