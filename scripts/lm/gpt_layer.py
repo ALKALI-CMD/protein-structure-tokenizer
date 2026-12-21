@@ -598,16 +598,16 @@ class GptDecoderLayer(hk.Module):
 
         else:
             normed_embeddings = self.attn_norm(embeddings)
-            attn_outputs = embeddings + self.sa_layer(
+            attention = self.sa_layer(
                 query_inputs=normed_embeddings,
                 key_inputs=normed_embeddings,
                 value_inputs=normed_embeddings,
                 attention_mask=attention_mask,
             )
-            mlp_outputs = attn_outputs + self.mlp(self.ffn_norm(attn_outputs))
-
-        if self.dropout_rate > 0:
-            random_key = hk.next_rng_key()
-            mlp_outputs = hk.dropout(random_key, self.dropout_rate, mlp_outputs)
-
-        return mlp_outputs
+            if self.dropout_rate:
+                attention = hk.dropout(hk.next_rng_key(), self.dropout_rate, attention)
+            hidden = embeddings + attention
+            update = self.mlp(self.ffn_norm(hidden))
+            if self.dropout_rate:
+                update = hk.dropout(hk.next_rng_key(), self.dropout_rate, update)
+            return hidden + update

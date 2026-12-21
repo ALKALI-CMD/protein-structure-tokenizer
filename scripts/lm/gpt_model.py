@@ -255,6 +255,10 @@ class GptDecoder(hk.Module):
 
         # (batch_size,seq_len) -> (batch_size,seq_len,embed_dim)
         tokens_embeddings = self.token_embed(token_ids)
+        if self._config.dropout_rate:
+            tokens_embeddings = hk.dropout(
+                hk.next_rng_key(), self._config.dropout_rate, tokens_embeddings
+            )
         debug_log_tensor("Tokens embeddings", tokens_embeddings, logger=logger)
 
         # (batch_size,seq_len,embed_dim) -> (batch_size,seq_len,embed_dim)
