@@ -1,15 +1,21 @@
 # Training the 4K DF1 tokenizer
 
-Run commands from the repository root. Use Python 3.11 and install
-`training/requirements.txt` in a fresh environment. The pinned JAX plugin
+Run commands from the repository root. Keep the virtual environment, cached
+data, checkpoints, logs and scratch scripts inside the ignored
+`training/local/` directory. Leave the parent workspace untouched. Use
+Python 3.11. The pinned JAX plugin
 expects CUDA 12, cuDNN 9 and NCCL on the library path. Set
 `OPENBLAS_NUM_THREADS=1` and put the TMscore executable on PATH for CASP14.
 
 ```bash
-python -m training.prepare /data/pdb.jsonl /data/grouped_split/mmseqs30_cluster.tsv ../data
-python -m training.train ../data ../runs/4k --micro 4
+python3.11 -m venv training/local/pst-env
+source training/local/pst-env/bin/activate
+python -m pip install -r training/requirements.txt
+export JAX_COMPILATION_CACHE_DIR="$PWD/training/local/pst-run/compile-cache"
+python -m training.prepare /data/pdb.jsonl /data/grouped_split/mmseqs30_cluster.tsv training/local/pst-run/data
+python -m training.train training/local/pst-run/data training/local/pst-run/main --micro 4
 # Resume only from a trusted local checkpoint
-python -m training.train ../data ../runs/4k --micro 4 --resume
+python -m training.train training/local/pst-run/data training/local/pst-run/main --micro 4 --resume
 ```
 
 Each JSON line supplies seq, chain_length (ordered chain sizes) and coords
@@ -48,8 +54,8 @@ a checkpoint and evaluates a fixed validation subset. Every 5000 updates
 it outputs aligned CA structures and scores for the 31 CASP14 targets.
 The CASP14 metrics use common residue order, Kabsch RMSD and optional TMscore.
 
-To check early training, pipe stdout and stderr to a log and run
-`python -m training.progress /path/to/train.log --steps 200 --timeout 21600`.
+To check early training, append stdout and stderr to `training/local/pst-run/train.log` and run
+`python -m training.progress training/local/pst-run/train.log --steps 200 --timeout 21600`.
 This reports the first and last 20-update loss averages, gradient norm peak,
 code usage, restore status and median time per update excluding compilation.
 It does not interrupt the training process.
