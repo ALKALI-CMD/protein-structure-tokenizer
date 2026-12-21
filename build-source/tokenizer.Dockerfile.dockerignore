@@ -1,0 +1,9 @@
+**
+!build-source/requirements.txt
+!structure_tokenizer/**
+!config/**
+!scripts/**
+!casp14_pdbs/**
+**/__pycache__
+!ckpt/4k_df_1/params.npz
+!ckpt/4k_df_1/state_variables.npy
